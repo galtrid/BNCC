@@ -29,7 +29,6 @@
       min-height: 100vh;
     }
 
-    /* navbar */
     nav {
       background: white;
       border-bottom: 1px solid var(--line);
@@ -64,7 +63,6 @@
     .judul-halaman h1 { font-size: 28px; }
     .judul-halaman p { color: var(--muted); font-size: 14px; margin-top: 2px; }
 
-    /* kartu statistik */
     .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 22px; }
     .stat {
       background: white;
@@ -79,7 +77,6 @@
     .stat .nama { font-size: 13px; color: var(--muted); font-weight: 600; }
     .stat .angka { font-size: 32px; font-weight: 800; margin-top: 2px; }
 
-    /* panel tabel */
     .panel {
       background: white;
       border: 1px solid var(--line);
@@ -185,7 +182,6 @@
     .kosong-state .ikon { font-size: 40px; margin-bottom: 8px; }
     .kosong-state b { display: block; color: var(--ink); margin-bottom: 4px; font-size: 16px; }
 
-    /* dialog */
     dialog {
       border: none;
       border-radius: 20px;
@@ -210,7 +206,6 @@
     .bintang-edit label:hover,
     .bintang-edit label:hover ~ label { color: #ffb400; }
 
-    /* toast */
     #toast {
       position: fixed;
       bottom: 24px;
@@ -302,7 +297,6 @@
 
   <footer>BNCC 38 Alam Sutera · Divisi RnD</footer>
 
-  <!-- dialog edit -->
   <dialog id="dialogEdit">
     <h2>Edit Feedback</h2>
     <form id="formEdit">
@@ -338,7 +332,6 @@
     </form>
   </dialog>
 
-  <!-- dialog hapus -->
   <dialog id="dialogHapus">
     <h2>Hapus feedback ini?</h2>
     <p id="teksHapus"></p>
@@ -362,7 +355,6 @@
     const dialogEdit = document.getElementById('dialogEdit');
     const dialogHapus = document.getElementById('dialogHapus');
 
-    // biar teks dari user ga bisa nyisipin tag HTML
     function aman(teks) {
       const d = document.createElement('div');
       d.textContent = teks == null ? '' : teks;
@@ -388,7 +380,6 @@
       return '<span class="bintang-baris" title="' + n + ' / 5">' + s + '</span>';
     }
 
-    /* ---------- READ ---------- */
     async function ambilData() {
       try {
         const res = await fetch(API);
@@ -402,7 +393,6 @@
     }
 
     function tampilkan() {
-      // statistik
       const jmlOpen = data.filter(d => d.status === 'open').length;
       document.getElementById('sTotal').textContent = data.length;
       document.getElementById('sOpen').textContent = jmlOpen;
@@ -411,13 +401,12 @@
         ? (data.reduce((a, d) => a + Number(d.rating), 0) / data.length).toFixed(1) + ' ★'
         : '-';
 
-      // filter + cari
       const kata = document.getElementById('cari').value.toLowerCase();
       const hasil = data.filter(d => {
         const cocokStatus = filterStatus === 'all' || d.status === filterStatus;
         const teks = (d.name + ' ' + d.eventName + ' ' + (d.comment || '')).toLowerCase();
         return cocokStatus && teks.includes(kata);
-      }).reverse(); // yang terbaru di atas
+      }).reverse();
 
       if (hasil.length === 0) {
         isi.innerHTML = '';
@@ -467,7 +456,6 @@
       if (!res.ok) throw new Error('Gagal menyimpan perubahan');
     }
 
-    /* ---------- UPDATE status ---------- */
     async function ubahStatus(id) {
       const item = cariItem(id);
       const baru = item.status === 'open' ? 'resolved' : 'open';
@@ -481,7 +469,6 @@
       }
     }
 
-    /* ---------- UPDATE field lain ---------- */
     function bukaEdit(id) {
       const item = cariItem(id);
       idEdit = id;
@@ -515,7 +502,6 @@
       }
     });
 
-    /* ---------- DELETE ---------- */
     function tanyaHapus(id) {
       const item = cariItem(id);
       idHapus = id;
@@ -537,7 +523,6 @@
       }
     });
 
-    /* ---------- event lain ---------- */
     isi.addEventListener('click', (e) => {
       const btn = e.target.closest('button[data-aksi]');
       if (!btn) return;

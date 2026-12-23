@@ -2,20 +2,18 @@ const path = require('path');
 const mysql = require('mysql2/promise');
 require('dotenv').config({ path: path.join(__dirname, '.env'), quiet: true });
 
-// default-nya ngikutin settingan bawaan XAMPP (user root, tanpa password)
 const config = {
   host: process.env.DB_HOST || '127.0.0.1',
   port: Number(process.env.DB_PORT) || 3306,
   user: process.env.DB_USER || 'root',
   password: process.env.DB_PASSWORD || '',
   charset: 'utf8mb4',
-  timezone: 'Z' // waktu disimpan dalam UTC
+  timezone: 'Z'
 };
 const DB_NAME = process.env.DB_NAME || 'bncc_feedback';
 
 const db = mysql.createPool({ ...config, database: DB_NAME });
 
-// bikin database, tabel, dan data contoh kalau belum ada
 async function siapkanDatabase() {
   const koneksi = await mysql.createConnection(config);
   try {

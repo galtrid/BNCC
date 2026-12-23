@@ -24,7 +24,6 @@
       min-height: 100vh;
     }
 
-    /* navbar */
     nav {
       background: white;
       border-bottom: 1px solid var(--line);
@@ -53,7 +52,6 @@
     .menu a:hover { color: var(--cyan-dark); background: var(--cyan-soft); }
     .menu a.aktif { background: var(--cyan); color: white; }
 
-    /* layout dua kolom */
     .wrap {
       max-width: 1050px;
       margin: 36px auto;
@@ -64,7 +62,6 @@
       align-items: stretch;
     }
 
-    /* panel kiri */
     .info {
       background: linear-gradient(160deg, var(--cyan), #0077a8);
       color: white;
@@ -106,7 +103,6 @@
       font-size: 13px;
     }
 
-    /* kartu form */
     .kartu {
       background: white;
       border-radius: 20px;
@@ -142,7 +138,6 @@
     .grup.salah .err { display: block; }
     .err { display: none; color: var(--red); font-size: 12.5px; margin-top: 5px; }
 
-    /* bintang */
     .rating-baris { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
     .bintang { display: inline-flex; flex-direction: row-reverse; }
     .bintang input { position: absolute; opacity: 0; pointer-events: none; }
@@ -179,7 +174,6 @@
     button.kirim:hover { background: var(--cyan-dark); transform: translateY(-1px); }
     button.kirim:disabled { background: #8fd4e8; cursor: not-allowed; transform: none; }
 
-    /* sukses */
     #sukses { display: none; text-align: center; padding: 30px 10px; }
     #sukses .centang {
       width: 76px; height: 76px;
@@ -308,7 +302,6 @@
 
     const namaRating = { 1: 'Buruk', 2: 'Kurang', 3: 'Cukup', 4: 'Bagus', 5: 'Sangat bagus' };
 
-    // update teks di samping bintang
     document.querySelectorAll('input[name="rating"]').forEach(r => {
       r.addEventListener('change', () => {
         teksRating.textContent = r.value + ' / 5 - ' + namaRating[r.value];
@@ -316,7 +309,6 @@
       });
     });
 
-    // hapus tanda merah pas user mulai ngetik
     ['name', 'eventName'].forEach(id => {
       document.getElementById(id).addEventListener('input', e => {
         e.target.closest('.grup').classList.remove('salah');
@@ -335,7 +327,6 @@
         comment: document.getElementById('comment').value.trim()
       };
 
-      // validasi sederhana
       document.getElementById('g-name').classList.toggle('salah', !data.name);
       document.getElementById('g-event').classList.toggle('salah', !data.eventName);
       document.getElementById('g-rating').classList.toggle('salah', !data.rating);
