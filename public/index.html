@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Feedback Event | BNCC</title>
+  <link rel="icon" href="logo.png">
+  <style>
+    :root {
+      --cyan: #00afda;
+      --cyan-dark: #008caf;
+      --cyan-soft: #e0f6fc;
+      --ink: #0f1b2d;
+      --muted: #64748b;
+      --line: #dfe8ee;
+      --bg: #f2f8fb;
+      --red: #d63a3a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    /* navbar */
+    nav {
+      background: white;
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .nav-isi {
+      max-width: 1050px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .logo img { height: 54px; display: block; }
+    .menu a {
+      text-decoration: none;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 14px;
+      padding: 8px 16px;
+      border-radius: 20px;
+      margin-left: 4px;
+    }
+    .menu a:hover { color: var(--cyan-dark); background: var(--cyan-soft); }
+    .menu a.aktif { background: var(--cyan); color: white; }
+
+    /* layout dua kolom */
+    .wrap {
+      max-width: 1050px;
+      margin: 36px auto;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    /* panel kiri */
+    .info {
+      background: linear-gradient(160deg, var(--cyan), #0077a8);
+      color: white;
+      border-radius: 20px;
+      padding: 36px 30px;
+      position: relative;
+      overflow: hidden;
+    }
+    .info::before, .info::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+    }
+    .info::before { width: 220px; height: 220px; right: -80px; bottom: -70px; }
+    .info::after { width: 120px; height: 120px; right: 70px; bottom: 90px; }
+    .info .tag {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.2);
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      margin-bottom: 16px;
+    }
+    .info h1 { font-size: 30px; line-height: 1.25; margin-bottom: 12px; }
+    .info p { opacity: 0.92; line-height: 1.6; font-size: 15px; margin-bottom: 22px; }
+    .info ul { list-style: none; position: relative; z-index: 1; }
+    .info li { display: flex; gap: 10px; margin-bottom: 12px; font-size: 14.5px; }
+    .info li b {
+      flex-shrink: 0;
+      width: 24px; height: 24px;
+      background: white;
+      color: var(--cyan-dark);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+    }
+
+    /* kartu form */
+    .kartu {
+      background: white;
+      border-radius: 20px;
+      padding: 32px;
+      border: 1px solid var(--line);
+      box-shadow: 0 12px 35px rgba(0, 80, 110, 0.08);
+    }
+    .kartu h2 { font-size: 21px; margin-bottom: 4px; }
+    .kartu .sub { color: var(--muted); font-size: 14px; margin-bottom: 24px; }
+
+    .grup { margin-bottom: 18px; }
+    label.judul { display: block; font-weight: 700; font-size: 13.5px; margin-bottom: 7px; }
+    label.judul small { color: var(--muted); font-weight: 500; margin-left: 4px; }
+    input[type="text"], textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      font: inherit;
+      font-size: 15px;
+      color: var(--ink);
+      background: #fafcfd;
+      transition: 0.2s;
+    }
+    textarea { height: 105px; resize: vertical; }
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--cyan);
+      background: white;
+      box-shadow: 0 0 0 4px rgba(0, 175, 218, 0.15);
+    }
+    .grup.salah input { border-color: var(--red); }
+    .grup.salah .err { display: block; }
+    .err { display: none; color: var(--red); font-size: 12.5px; margin-top: 5px; }
+
+    /* bintang */
+    .rating-baris { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .bintang { display: inline-flex; flex-direction: row-reverse; }
+    .bintang input { position: absolute; opacity: 0; pointer-events: none; }
+    .bintang label {
+      font-size: 40px;
+      line-height: 1;
+      color: #d3dee5;
+      cursor: pointer;
+      padding: 0 2px;
+      transition: 0.15s;
+    }
+    .bintang label:hover { transform: scale(1.12); }
+    .bintang input:checked ~ label,
+    .bintang label:hover,
+    .bintang label:hover ~ label { color: #ffb400; }
+    .bintang input:focus-visible + label { outline: 2px solid var(--cyan); border-radius: 6px; }
+    #teksRating { font-size: 14px; font-weight: 600; color: var(--muted); }
+    .grup.salah .rating-baris + .err { display: block; }
+
+    button.kirim {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: var(--cyan);
+      color: white;
+      font: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+      margin-top: 6px;
+    }
+    button.kirim:hover { background: var(--cyan-dark); transform: translateY(-1px); }
+    button.kirim:disabled { background: #8fd4e8; cursor: not-allowed; transform: none; }
+
+    /* sukses */
+    #sukses { display: none; text-align: center; padding: 30px 10px; }
+    #sukses .centang {
+      width: 76px; height: 76px;
+      margin: 0 auto 18px;
+      border-radius: 50%;
+      background: var(--cyan-soft);
+      color: var(--cyan-dark);
+      display: grid;
+      place-items: center;
+      font-size: 38px;
+      font-weight: 700;
+    }
+    #sukses h2 { margin-bottom: 8px; }
+    #sukses p { color: var(--muted); margin-bottom: 22px; }
+    #sukses button { width: auto; padding: 12px 26px; }
+
+    .error-box {
+      display: none;
+      background: #fdeaea;
+      color: #a02323;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+
+    footer { text-align: center; color: var(--muted); font-size: 13px; padding: 10px 0 30px; }
+
+    @media (max-width: 560px) {
+      .menu a { padding: 7px 12px; font-size: 13px; }
+    }
+
+    @media (max-width: 800px) {
+      .wrap { grid-template-columns: 1fr; margin-top: 20px; }
+      .info { padding: 26px 22px; }
+      .info h1 { font-size: 24px; }
+      .kartu { padding: 24px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="nav-isi">
+      <a href="index.html" class="logo"><img src="logo.png" alt="BNCC"></a>
+      <div class="menu">
+        <a href="index.html" class="aktif">Beri Feedback</a>
+        <a href="admin.html">Admin</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <section class="info">
+      <span class="tag">INTERNAL EVENT BNCC</span>
+      <h1>Gimana acara yang baru kamu ikuti?</h1>
+      <p>Feedback kamu dibaca langsung sama tim acara dan RnD buat bahan evaluasi, jadi acara BNCC berikutnya bisa lebih seru.</p>
+      <ul>
+        <li><b>1</b> Isi nama dan acara yang kamu ikuti</li>
+        <li><b>2</b> Kasih rating 1 sampai 5 bintang</li>
+        <li><b>3</b> Tulis saran atau kesan kamu kalau mau</li>
+      </ul>
+    </section>
+
+    <section class="kartu">
+      <div id="isiForm">
+        <h2>Form Feedback</h2>
+        <p class="sub">Cuma butuh 1 menit, kok.</p>
+
+        <div class="error-box" id="errorBox"></div>
+
+        <form id="form" novalidate>
+          <div class="grup" id="g-name">
+            <label class="judul" for="name">Nama</label>
+            <input type="text" id="name" placeholder="Nama lengkap kamu" maxlength="60">
+            <div class="err">Nama wajib diisi.</div>
+          </div>
+
+          <div class="grup" id="g-event">
+            <label class="judul" for="eventName">Nama Acara</label>
+            <input type="text" id="eventName" placeholder="Contoh: Workshop Express.js" maxlength="100">
+            <div class="err">Nama acara wajib diisi.</div>
+          </div>
+
+          <div class="grup" id="g-rating">
+            <label class="judul">Rating</label>
+            <div class="rating-baris">
+              <div class="bintang">
+                <input type="radio" name="rating" id="r5" value="5"><label for="r5" title="Sangat bagus">★</label>
+                <input type="radio" name="rating" id="r4" value="4"><label for="r4" title="Bagus">★</label>
+                <input type="radio" name="rating" id="r3" value="3"><label for="r3" title="Cukup">★</label>
+                <input type="radio" name="rating" id="r2" value="2"><label for="r2" title="Kurang">★</label>
+                <input type="radio" name="rating" id="r1" value="1"><label for="r1" title="Buruk">★</label>
+              </div>
+              <span id="teksRating">Pilih bintang</span>
+            </div>
+            <div class="err">Pilih rating dulu ya.</div>
+          </div>
+
+          <div class="grup">
+            <label class="judul" for="comment">Komentar <small>(opsional)</small></label>
+            <textarea id="comment" placeholder="Ceritain kesan, saran, atau hal yang bisa diperbaiki..." maxlength="500"></textarea>
+          </div>
+
+          <button type="submit" class="kirim" id="btnKirim">Kirim Feedback</button>
+        </form>
+      </div>
+
+      <div id="sukses">
+        <div class="centang">✓</div>
+        <h2>Makasih banyak!</h2>
+        <p>Feedback kamu sudah masuk ke tim BNCC.</p>
+        <button class="kirim" id="btnLagi">Kirim Feedback Lagi</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>BNCC 38 Alam Sutera · Divisi RnD</footer>
+
+  <script>
+    const form = document.getElementById('form');
+    const isiForm = document.getElementById('isiForm');
+    const sukses = document.getElementById('sukses');
+    const btnKirim = document.getElementById('btnKirim');
+    const errorBox = document.getElementById('errorBox');
+    const teksRating = document.getElementById('teksRating');
+
+    const namaRating = { 1: 'Buruk', 2: 'Kurang', 3: 'Cukup', 4: 'Bagus', 5: 'Sangat bagus' };
+
+    // update teks di samping bintang
+    document.querySelectorAll('input[name="rating"]').forEach(r => {
+      r.addEventListener('change', () => {
+        teksRating.textContent = r.value + ' / 5 - ' + namaRating[r.value];
+        document.getElementById('g-rating').classList.remove('salah');
+      });
+    });
+
+    // hapus tanda merah pas user mulai ngetik
+    ['name', 'eventName'].forEach(id => {
+      document.getElementById(id).addEventListener('input', e => {
+        e.target.closest('.grup').classList.remove('salah');
+      });
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errorBox.style.display = 'none';
+
+      const ratingDipilih = document.querySelector('input[name="rating"]:checked');
+      const data = {
+        name: document.getElementById('name').value.trim(),
+        eventName: document.getElementById('eventName').value.trim(),
+        rating: ratingDipilih ? Number(ratingDipilih.value) : 0,
+        comment: document.getElementById('comment').value.trim()
+      };
+
+      // validasi sederhana
+      document.getElementById('g-name').classList.toggle('salah', !data.name);
+      document.getElementById('g-event').classList.toggle('salah', !data.eventName);
+      document.getElementById('g-rating').classList.toggle('salah', !data.rating);
+      if (!data.name || !data.eventName || !data.rating) return;
+
+      btnKirim.disabled = true;
+      btnKirim.textContent = 'Mengirim...';
+
+      try {
+        const res = await fetch('/api/feedback', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        if (!res.ok) throw new Error('Gagal mengirim feedback, coba lagi ya.');
+
+        isiForm.style.display = 'none';
+        sukses.style.display = 'block';
+      } catch (err) {
+        errorBox.textContent = err.message;
+        errorBox.style.display = 'block';
+      }
+
+      btnKirim.disabled = false;
+      btnKirim.textContent = 'Kirim Feedback';
+    });
+
+    document.getElementById('btnLagi').addEventListener('click', () => {
+      form.reset();
+      teksRating.textContent = 'Pilih bintang';
+      sukses.style.display = 'none';
+      isiForm.style.display = 'block';
+    });
+  </script>
+</body>
+</html>

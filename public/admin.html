@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin | Feedback BNCC</title>
+  <link rel="icon" href="logo.png">
+  <style>
+    :root {
+      --cyan: #00afda;
+      --cyan-dark: #008caf;
+      --cyan-soft: #e0f6fc;
+      --ink: #0f1b2d;
+      --muted: #64748b;
+      --line: #dfe8ee;
+      --bg: #f2f8fb;
+      --green: #11805a;
+      --green-soft: #dcf4ea;
+      --orange: #b36200;
+      --orange-soft: #fff0d3;
+      --red: #d63a3a;
+      --red-soft: #fde7e7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    /* navbar */
+    nav {
+      background: white;
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .nav-isi {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .logo img { height: 54px; display: block; }
+    .menu a {
+      text-decoration: none;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 14px;
+      padding: 8px 16px;
+      border-radius: 20px;
+      margin-left: 4px;
+    }
+    .menu a:hover { color: var(--cyan-dark); background: var(--cyan-soft); }
+    .menu a.aktif { background: var(--cyan); color: white; }
+
+    .wrap { max-width: 1100px; margin: 30px auto 20px; padding: 0 20px; }
+
+    .judul-halaman { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+    .judul-halaman h1 { font-size: 28px; }
+    .judul-halaman p { color: var(--muted); font-size: 14px; margin-top: 2px; }
+
+    /* kartu statistik */
+    .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 22px; }
+    .stat {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px 20px;
+      border-top: 4px solid var(--cyan);
+    }
+    .stat.s-open { border-top-color: #ffb400; }
+    .stat.s-resolved { border-top-color: #20b886; }
+    .stat.s-avg { border-top-color: #6f7bf7; }
+    .stat .nama { font-size: 13px; color: var(--muted); font-weight: 600; }
+    .stat .angka { font-size: 32px; font-weight: 800; margin-top: 2px; }
+
+    /* panel tabel */
+    .panel {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: 0 12px 35px rgba(0, 80, 110, 0.06);
+      overflow: hidden;
+    }
+    .toolbar { display: flex; gap: 12px; padding: 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; align-items: center; }
+    .cari { flex: 1; min-width: 200px; position: relative; }
+    .cari input[type="text"] { padding-left: 40px; }
+    .cari span { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 15px; }
+    input[type="text"], textarea, select {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
+      font: inherit;
+      font-size: 14.5px;
+      color: var(--ink);
+      background: #fafcfd;
+    }
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--cyan);
+      background: white;
+      box-shadow: 0 0 0 4px rgba(0, 175, 218, 0.15);
+    }
+
+    .tab { display: flex; background: var(--bg); border-radius: 10px; padding: 3px; }
+    .tab button {
+      border: none;
+      background: none;
+      padding: 7px 16px;
+      border-radius: 8px;
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .tab button.aktif { background: white; color: var(--cyan-dark); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1); }
+
+    .scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      text-align: left;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      padding: 12px 16px;
+      background: #f8fbfc;
+      white-space: nowrap;
+    }
+    td { padding: 14px 16px; border-top: 1px solid var(--line); vertical-align: middle; font-size: 14.5px; }
+    tbody tr:hover { background: #f7fcfe; }
+
+    .orang { display: flex; align-items: center; gap: 11px; }
+    .avatar {
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      background: var(--cyan-soft);
+      color: var(--cyan-dark);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .orang .nm { font-weight: 700; }
+    .orang .tgl { font-size: 12px; color: var(--muted); }
+    .acara { font-weight: 600; color: var(--cyan-dark); }
+    .bintang-baris { color: #ffb400; letter-spacing: 1px; white-space: nowrap; font-size: 16px; }
+    .bintang-baris i { font-style: normal; color: #d3dee5; }
+    .komentar { max-width: 280px; color: #475569; word-break: break-word; line-height: 1.45; }
+    .komentar.kosong { color: #a3b1bd; font-style: italic; }
+
+    .badge { padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 800; text-transform: capitalize; white-space: nowrap; }
+    .badge.open { background: var(--orange-soft); color: var(--orange); }
+    .badge.resolved { background: var(--green-soft); color: var(--green); }
+
+    .aksi { display: flex; gap: 6px; flex-wrap: wrap; }
+    .btn {
+      border: none;
+      padding: 7px 13px;
+      border-radius: 9px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .btn:hover { filter: brightness(0.95); transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+    .b-resolve { background: var(--green-soft); color: var(--green); }
+    .b-reopen { background: var(--orange-soft); color: var(--orange); }
+    .b-edit { background: var(--cyan-soft); color: var(--cyan-dark); }
+    .b-hapus { background: var(--red-soft); color: var(--red); }
+    .b-utama { background: var(--cyan); color: white; padding: 11px 20px; font-size: 14px; }
+    .b-batal { background: #eaf0f3; color: var(--ink); padding: 11px 20px; font-size: 14px; }
+    .b-bahaya { background: var(--red); color: white; padding: 11px 20px; font-size: 14px; }
+
+    .kosong-state { text-align: center; padding: 50px 20px; color: var(--muted); }
+    .kosong-state .ikon { font-size: 40px; margin-bottom: 8px; }
+    .kosong-state b { display: block; color: var(--ink); margin-bottom: 4px; font-size: 16px; }
+
+    /* dialog */
+    dialog {
+      border: none;
+      border-radius: 20px;
+      padding: 28px;
+      width: 92%;
+      max-width: 440px;
+      margin: auto;
+      box-shadow: 0 25px 60px rgba(0, 40, 60, 0.3);
+    }
+    dialog::backdrop { background: rgba(10, 30, 45, 0.5); backdrop-filter: blur(2px); }
+    dialog h2 { font-size: 20px; margin-bottom: 16px; }
+    dialog p { color: var(--muted); line-height: 1.5; margin-bottom: 20px; }
+    dialog label.judul { display: block; font-weight: 700; font-size: 13px; margin-bottom: 6px; }
+    dialog .grup { margin-bottom: 14px; }
+    dialog textarea { height: 85px; resize: vertical; }
+    dialog .tombol { display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px; }
+
+    .bintang-edit { display: inline-flex; flex-direction: row-reverse; }
+    .bintang-edit input { position: absolute; opacity: 0; pointer-events: none; }
+    .bintang-edit label { font-size: 32px; line-height: 1; color: #d3dee5; cursor: pointer; padding: 0 2px; }
+    .bintang-edit input:checked ~ label,
+    .bintang-edit label:hover,
+    .bintang-edit label:hover ~ label { color: #ffb400; }
+
+    /* toast */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--ink);
+      color: white;
+      padding: 12px 22px;
+      border-radius: 30px;
+      font-size: 14px;
+      font-weight: 600;
+      opacity: 0;
+      transition: 0.3s;
+      z-index: 100;
+    }
+    #toast.tampil { opacity: 1; transform: translateX(-50%) translateY(0); }
+    #toast.gagal { background: var(--red); }
+
+    footer { text-align: center; color: var(--muted); font-size: 13px; padding: 10px 0 30px; }
+
+    @media (max-width: 560px) {
+      .menu a { padding: 7px 12px; font-size: 13px; }
+    }
+
+    @media (max-width: 760px) {
+      .stat-grid { grid-template-columns: repeat(2, 1fr); }
+      .judul-halaman h1 { font-size: 23px; }
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="nav-isi">
+      <a href="index.html" class="logo"><img src="logo.png" alt="BNCC"></a>
+      <div class="menu">
+        <a href="index.html">Beri Feedback</a>
+        <a href="admin.html" class="aktif">Admin</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <div class="judul-halaman">
+      <div>
+        <h1>Admin Panel</h1>
+        <p>Kelola semua feedback dari peserta acara BNCC.</p>
+      </div>
+      <button class="btn b-edit" id="btnRefresh">Refresh data</button>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat"><div class="nama">Total Feedback</div><div class="angka" id="sTotal">0</div></div>
+      <div class="stat s-open"><div class="nama">Open</div><div class="angka" id="sOpen">0</div></div>
+      <div class="stat s-resolved"><div class="nama">Resolved</div><div class="angka" id="sResolved">0</div></div>
+      <div class="stat s-avg"><div class="nama">Rata-rata Rating</div><div class="angka" id="sAvg">-</div></div>
+    </div>
+
+    <div class="panel">
+      <div class="toolbar">
+        <div class="cari">
+          <span>🔍</span>
+          <input type="text" id="cari" placeholder="Cari nama, acara, atau komentar...">
+        </div>
+        <div class="tab" id="tab">
+          <button data-status="all" class="aktif">Semua</button>
+          <button data-status="open">Open</button>
+          <button data-status="resolved">Resolved</button>
+        </div>
+      </div>
+
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Peserta</th>
+              <th>Acara</th>
+              <th>Rating</th>
+              <th>Komentar</th>
+              <th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="isi"></tbody>
+        </table>
+      </div>
+      <div id="state"></div>
+    </div>
+  </main>
+
+  <footer>BNCC 38 Alam Sutera · Divisi RnD</footer>
+
+  <!-- dialog edit -->
+  <dialog id="dialogEdit">
+    <h2>Edit Feedback</h2>
+    <form id="formEdit">
+      <div class="grup">
+        <label class="judul" for="eEvent">Nama Acara</label>
+        <input type="text" id="eEvent" maxlength="100">
+      </div>
+      <div class="grup">
+        <label class="judul">Rating</label>
+        <div class="bintang-edit">
+          <input type="radio" name="eRating" id="e5" value="5"><label for="e5">★</label>
+          <input type="radio" name="eRating" id="e4" value="4"><label for="e4">★</label>
+          <input type="radio" name="eRating" id="e3" value="3"><label for="e3">★</label>
+          <input type="radio" name="eRating" id="e2" value="2"><label for="e2">★</label>
+          <input type="radio" name="eRating" id="e1" value="1"><label for="e1">★</label>
+        </div>
+      </div>
+      <div class="grup">
+        <label class="judul" for="eComment">Komentar</label>
+        <textarea id="eComment" maxlength="500"></textarea>
+      </div>
+      <div class="grup">
+        <label class="judul" for="eStatus">Status</label>
+        <select id="eStatus">
+          <option value="open">Open</option>
+          <option value="resolved">Resolved</option>
+        </select>
+      </div>
+      <div class="tombol">
+        <button type="button" class="btn b-batal" id="batalEdit">Batal</button>
+        <button type="submit" class="btn b-utama">Simpan</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- dialog hapus -->
+  <dialog id="dialogHapus">
+    <h2>Hapus feedback ini?</h2>
+    <p id="teksHapus"></p>
+    <div class="tombol">
+      <button class="btn b-batal" id="batalHapus">Batal</button>
+      <button class="btn b-bahaya" id="yaHapus">Ya, hapus</button>
+    </div>
+  </dialog>
+
+  <div id="toast"></div>
+
+  <script>
+    const API = '/api/feedback';
+    let data = [];
+    let filterStatus = 'all';
+    let idEdit = null;
+    let idHapus = null;
+
+    const isi = document.getElementById('isi');
+    const stateEl = document.getElementById('state');
+    const dialogEdit = document.getElementById('dialogEdit');
+    const dialogHapus = document.getElementById('dialogHapus');
+
+    // biar teks dari user ga bisa nyisipin tag HTML
+    function aman(teks) {
+      const d = document.createElement('div');
+      d.textContent = teks == null ? '' : teks;
+      return d.innerHTML;
+    }
+
+    function toast(pesan, gagal) {
+      const t = document.getElementById('toast');
+      t.textContent = pesan;
+      t.className = 'tampil' + (gagal ? ' gagal' : '');
+      setTimeout(() => t.className = '', 2800);
+    }
+
+    function formatTanggal(iso) {
+      const d = new Date(iso);
+      if (isNaN(d)) return '';
+      return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    function bintang(n) {
+      let s = '';
+      for (let i = 1; i <= 5; i++) s += i <= n ? '★' : '<i>★</i>';
+      return '<span class="bintang-baris" title="' + n + ' / 5">' + s + '</span>';
+    }
+
+    /* ---------- READ ---------- */
+    async function ambilData() {
+      try {
+        const res = await fetch(API);
+        if (!res.ok) throw new Error();
+        data = await res.json();
+        tampilkan();
+      } catch (err) {
+        isi.innerHTML = '';
+        stateEl.innerHTML = '<div class="kosong-state"><div class="ikon">⚠️</div><b>Gagal ambil data</b>Cek apakah server Express sudah jalan.</div>';
+      }
+    }
+
+    function tampilkan() {
+      // statistik
+      const jmlOpen = data.filter(d => d.status === 'open').length;
+      document.getElementById('sTotal').textContent = data.length;
+      document.getElementById('sOpen').textContent = jmlOpen;
+      document.getElementById('sResolved').textContent = data.length - jmlOpen;
+      document.getElementById('sAvg').textContent = data.length
+        ? (data.reduce((a, d) => a + Number(d.rating), 0) / data.length).toFixed(1) + ' ★'
+        : '-';
+
+      // filter + cari
+      const kata = document.getElementById('cari').value.toLowerCase();
+      const hasil = data.filter(d => {
+        const cocokStatus = filterStatus === 'all' || d.status === filterStatus;
+        const teks = (d.name + ' ' + d.eventName + ' ' + (d.comment || '')).toLowerCase();
+        return cocokStatus && teks.includes(kata);
+      }).reverse(); // yang terbaru di atas
+
+      if (hasil.length === 0) {
+        isi.innerHTML = '';
+        stateEl.innerHTML = data.length
+          ? '<div class="kosong-state"><div class="ikon">🔎</div><b>Nggak ada yang cocok</b>Coba kata kunci atau filter lain.</div>'
+          : '<div class="kosong-state"><div class="ikon">📭</div><b>Belum ada feedback</b>Feedback dari peserta bakal muncul di sini.</div>';
+        return;
+      }
+      stateEl.innerHTML = '';
+
+      isi.innerHTML = hasil.map(d => `
+        <tr>
+          <td>
+            <div class="orang">
+              <div class="avatar">${aman(d.name.trim().charAt(0).toUpperCase())}</div>
+              <div>
+                <div class="nm">${aman(d.name)}</div>
+                <div class="tgl">${formatTanggal(d.createdAt)}</div>
+              </div>
+            </div>
+          </td>
+          <td><span class="acara">${aman(d.eventName)}</span></td>
+          <td>${bintang(Number(d.rating))}</td>
+          <td><div class="komentar ${d.comment ? '' : 'kosong'}">${d.comment ? aman(d.comment) : 'Tidak ada komentar'}</div></td>
+          <td><span class="badge ${aman(d.status)}">${aman(d.status)}</span></td>
+          <td>
+            <div class="aksi">
+              <button class="btn ${d.status === 'open' ? 'b-resolve' : 'b-reopen'}" data-aksi="status" data-id="${aman(d.id)}">${d.status === 'open' ? 'Resolve' : 'Reopen'}</button>
+              <button class="btn b-edit" data-aksi="edit" data-id="${aman(d.id)}">Edit</button>
+              <button class="btn b-hapus" data-aksi="hapus" data-id="${aman(d.id)}">Hapus</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function cariItem(id) {
+      return data.find(d => String(d.id) === String(id));
+    }
+
+    async function kirimUpdate(id, body) {
+      const res = await fetch(API + '/' + encodeURIComponent(id), {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) throw new Error('Gagal menyimpan perubahan');
+    }
+
+    /* ---------- UPDATE status ---------- */
+    async function ubahStatus(id) {
+      const item = cariItem(id);
+      const baru = item.status === 'open' ? 'resolved' : 'open';
+      try {
+        await kirimUpdate(id, { status: baru });
+        item.status = baru;
+        tampilkan();
+        toast(baru === 'resolved' ? 'Ditandai resolved' : 'Dibuka lagi (open)');
+      } catch (err) {
+        toast(err.message, true);
+      }
+    }
+
+    /* ---------- UPDATE field lain ---------- */
+    function bukaEdit(id) {
+      const item = cariItem(id);
+      idEdit = id;
+      document.getElementById('eEvent').value = item.eventName;
+      document.getElementById('eComment').value = item.comment || '';
+      document.getElementById('eStatus').value = item.status;
+      document.getElementById('e' + item.rating).checked = true;
+      dialogEdit.showModal();
+    }
+
+    document.getElementById('formEdit').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const eventName = document.getElementById('eEvent').value.trim();
+      if (!eventName) return toast('Nama acara tidak boleh kosong', true);
+
+      const body = {
+        eventName,
+        rating: Number(document.querySelector('input[name="eRating"]:checked').value),
+        comment: document.getElementById('eComment').value.trim(),
+        status: document.getElementById('eStatus').value
+      };
+
+      try {
+        await kirimUpdate(idEdit, body);
+        Object.assign(cariItem(idEdit), body);
+        dialogEdit.close();
+        tampilkan();
+        toast('Perubahan disimpan');
+      } catch (err) {
+        toast(err.message, true);
+      }
+    });
+
+    /* ---------- DELETE ---------- */
+    function tanyaHapus(id) {
+      const item = cariItem(id);
+      idHapus = id;
+      document.getElementById('teksHapus').textContent =
+        'Feedback dari ' + item.name + ' untuk acara "' + item.eventName + '" akan dihapus permanen.';
+      dialogHapus.showModal();
+    }
+
+    document.getElementById('yaHapus').addEventListener('click', async () => {
+      try {
+        const res = await fetch(API + '/' + encodeURIComponent(idHapus), { method: 'DELETE' });
+        if (!res.ok) throw new Error('Gagal menghapus feedback');
+        data = data.filter(d => String(d.id) !== String(idHapus));
+        dialogHapus.close();
+        tampilkan();
+        toast('Feedback dihapus');
+      } catch (err) {
+        toast(err.message, true);
+      }
+    });
+
+    /* ---------- event lain ---------- */
+    isi.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-aksi]');
+      if (!btn) return;
+      const id = btn.dataset.id;
+      if (btn.dataset.aksi === 'status') ubahStatus(id);
+      if (btn.dataset.aksi === 'edit') bukaEdit(id);
+      if (btn.dataset.aksi === 'hapus') tanyaHapus(id);
+    });
+
+    document.getElementById('tab').addEventListener('click', (e) => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      document.querySelectorAll('#tab button').forEach(b => b.classList.remove('aktif'));
+      btn.classList.add('aktif');
+      filterStatus = btn.dataset.status;
+      tampilkan();
+    });
+
+    document.getElementById('cari').addEventListener('input', tampilkan);
+    document.getElementById('btnRefresh').addEventListener('click', ambilData);
+    document.getElementById('batalEdit').addEventListener('click', () => dialogEdit.close());
+    document.getElementById('batalHapus').addEventListener('click', () => dialogHapus.close());
+
+    ambilData();
+  </script>
+</body>
+</html>
